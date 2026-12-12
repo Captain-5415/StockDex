@@ -6,7 +6,6 @@ StockDex is a full-stack inventory management application built using the MERN s
 
 The application provides role-based access, inventory tracking, stock validation, and operational visibility through a modern web interface.
 
-
 ---
 
 ## Table of Contents
@@ -27,6 +26,7 @@ The application provides role-based access, inventory tracking, stock validation
 ## 1. Project Features
 
 ### Authentication & User Management
+
 - User registration and login.
 - JWT-based authentication.
 - Protected application routes.
@@ -35,6 +35,7 @@ The application provides role-based access, inventory tracking, stock validation
 - Profile page displaying authenticated user information.
 
 ### Dashboard
+
 - Total products and categories.
 - Total inventory quantity.
 - Low-stock and out-of-stock indicators.
@@ -43,18 +44,21 @@ The application provides role-based access, inventory tracking, stock validation
 - Recent stock movement activity.
 
 ### Product & Category Management
+
 - Create, view, update, and manage products.
 - Organize products into categories.
 - Maintain product SKU and unit information.
 - Manage product availability.
 
 ### Inventory Management
+
 - Centralized inventory tracking.
 - Stock quantity monitoring.
 - Low-stock and out-of-stock identification.
 - Inventory adjustments.
 
 ### Stock Movement Management
+
 - Stock-in operations.
 - Stock-out operations.
 - Stock adjustments.
@@ -63,23 +67,27 @@ The application provides role-based access, inventory tracking, stock validation
 - Quantity validation based on product units.
 
 ### Vendor Management
+
 - Create and manage vendors.
 - Maintain vendor information.
 - View vendor details.
 
 ### Procurement Management
+
 - Create purchase orders.
 - Update purchase order status.
 - Receive purchased products.
 - Automatically update inventory when items are received.
 
 ### Sales Order Management
+
 - Create and manage sales orders.
 - Confirm sales orders.
 - Validate available inventory.
 - Support order fulfilment workflows.
 
 ### Dispatch Management
+
 - Manage dispatch operations.
 - Dispatch full or partial quantities.
 - Validate available stock.
@@ -89,21 +97,21 @@ The application provides role-based access, inventory tracking, stock validation
 
 ## 2. Technologies Used
 
-| Category | Technologies |
-|---|---|
-| Frontend | React.js, Vite |
-| Styling | Tailwind CSS |
-| Routing | React Router DOM |
-| HTTP Client | Axios |
-| Icons | Lucide React |
-| Charts | Recharts |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas |
-| ODM | Mongoose |
-| Authentication | JSON Web Token (JWT) |
-| Password Security | bcryptjs |
-| API Testing | Postman |
-| Version Control | Git, GitHub |
+| Category                  | Technologies            |
+| ------------------------- | ----------------------- |
+| Frontend                  | React.js, Vite          |
+| Styling                   | Tailwind CSS            |
+| Routing                   | React Router DOM        |
+| HTTP Client               | Axios                   |
+| Icons                     | Lucide React            |
+| Charts                    | Recharts                |
+| Backend                   | Node.js, Express.js     |
+| Database                  | MongoDB Atlas           |
+| ODM                       | Mongoose                |
+| Authentication            | JSON Web Token (JWT)    |
+| Password Security         | bcryptjs                |
+| API Testing               | Postman                 |
+| Version Control           | Git, GitHub             |
 | AI Development Assistance | Code0 VS Code Extension |
 
 ---
@@ -133,15 +141,19 @@ StockDex follows a client-server architecture using the MERN stack.
 ```
 
 ### Frontend
+
 The React application provides the user interface, navigation, authentication context, dashboards, and inventory management modules.
 
 ### Backend
+
 The Express.js application exposes REST APIs and handles authentication, authorization, validation, and inventory business logic.
 
 ### Database
+
 MongoDB Atlas stores application data using Mongoose schemas and models.
 
 ### Authentication Flow
+
 1. Users log in with their credentials.
 2. The backend validates the credentials.
 3. A JWT token is generated.
@@ -304,32 +316,29 @@ Application screenshots are maintained in the `screenshots/` directory.
 
 Add your actual application screenshots using the following suggested filenames:
 
-| Screenshot | Description |
-|---|---|
-| `dashboard.png` | Main dashboard |
-| `login.png` | Login page |
-| `register.png` | Register page |
-| `products.png` | Product management |
-| `categories.png` | Category management |
-| `inventory.png` | Inventory overview |
+| Screenshot            | Description               |
+| --------------------- | ------------------------- |
+| `dashboard.png`       | Main dashboard            |
+| `login.png`           | Login page                |
+| `register.png`        | Register page             |
+| `products.png`        | Product management        |
+| `categories.png`      | Category management       |
+| `inventory.png`       | Inventory overview        |
 | `stock-movements.png` | Stock movement operations |
-| `vendors.png` | Vendor management |
-| `procurement.png` | Procurement management |
-| `sales-orders.png` | Sales order management |
-| `dispatch.png` | Dispatch management |
-| `profile.png` | User profile |
-| `user-management.png` | User management |
-
+| `vendors.png`         | Vendor management         |
+| `procurement.png`     | Procurement management    |
+| `sales-orders.png`    | Sales order management    |
+| `dispatch.png`        | Dispatch management       |
+| `profile.png`         | User profile              |
+| `user-management.png` | User management           |
 
 ### Dashboard Preview
 
 ![StockDex Dashboard](screenshots/dashboard.png)
 
-
 ### User Management Preview
 
 ![StockDex User Management](screenshots/user-management.png)
-
 
 ### Project Demonstration
 
@@ -338,6 +347,7 @@ Add your actual application screenshots using the following suggested filenames:
 <!-- - Demo Video: Add your demonstration video link here after uploading it. -->
 
 ---
+
 ## 8. AI Development Experience – Code0
 
 Code0, the VS Code extension, was used as an AI development assistant during the StockDex development process.
@@ -386,7 +396,8 @@ These verification activities were part of the overall development process and w
 - [Detailed Code0 Activity Report](docs/CODE0_USAGE.md)
 - [Known Project Limitations](docs/KNOWN_LIMITATIONS.md)
 
-Outcome: Code0 supported structured code analysis and helped identify areas requiring further review. Implementation decisions and verification remained part of the development process.
+<p><strong>Outcome:</strong> Code0 supported structured code analysis and helped identify areas requiring further review. Implementation decisions and verification remained part of the development process.</p>
+
 ---
 
 ## 9. Key Learning Outcomes
@@ -429,4 +440,3 @@ Through this project, I gained practical experience in:
 ## License
 
 This project was developed as part of a software development assessment.
-
