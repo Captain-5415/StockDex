@@ -292,6 +292,7 @@ Add your actual application screenshots using the following suggested filenames:
 |---|---|
 | `dashboard.png` | Main dashboard |
 | `login.png` | Login page |
+| `register.png` | Register page |
 | `products.png` | Product management |
 | `categories.png` | Category management |
 | `inventory.png` | Inventory overview |
@@ -318,7 +319,7 @@ Add your actual application screenshots using the following suggested filenames:
 
 - GitHub Repository: https://github.com/Captain-5415/StockDex
 - Live Application: Not deployed yet.
-- Demo Video: Add your demonstration video link here after uploading it.
+<!-- - Demo Video: Add your demonstration video link here after uploading it. -->
 
 ---
 
