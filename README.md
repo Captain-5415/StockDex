@@ -6,6 +6,22 @@ StockDex is a full-stack inventory management application built using the MERN s
 
 The application provides role-based access, inventory tracking, stock validation, and operational visibility through a modern web interface.
 
+
+---
+
+## Table of Contents
+
+1. [Project Features](#1-project-features)
+2. [Technologies Used](#2-technologies-used)
+3. [Application Architecture](#3-application-architecture)
+4. [Project Structure](#4-project-structure)
+5. [Setup and Installation](#5-setup-and-installation)
+6. [Running the Application](#6-running-the-application)
+7. [Screenshots and Demonstration](#7-screenshots-and-demonstration)
+8. [AI Development Experience – Code0](#8-ai-development-experience--code0)
+9. [Key Learning Outcomes](#9-key-learning-outcomes)
+10. [Future Enhancements](#10-future-enhancements)
+
 ---
 
 ## 1. Project Features
