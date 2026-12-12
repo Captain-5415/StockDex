@@ -8,11 +8,32 @@ const {
     getMe,
 } = require("../controllers/authController");
 
+const {
+    registerValidation,
+    loginValidation,
+} = require("../middleware/authValidation");
+
 const { protect } = require("../middleware/authMiddleware");
 
-// Public routes
-router.post("/register", registerUser);
-router.post("/login", loginUser);
+const {
+    loginLimiter,
+    registerLimiter,
+} = require("../middleware/rateLimitMiddleware");
+
+// Public routes with rate limiting
+router.post(
+    "/register",
+    registerLimiter,
+    registerValidation,
+    registerUser
+);
+
+router.post(
+    "/login",
+    loginLimiter,
+    loginValidation,
+    loginUser
+);
 
 // Protected route
 router.get("/me", protect, getMe);

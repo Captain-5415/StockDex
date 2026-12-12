@@ -3,7 +3,11 @@ const dns = require("dns");
 // Use public DNS resolvers for MongoDB Atlas SRV lookups
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+    path: path.join(__dirname, ".env"),
+});
 
 const express = require("express");
 const cors = require("cors");
@@ -19,11 +23,39 @@ const salesOrderRoutes = require("./routes/salesOrderRoutes");
 const dispatchRoutes = require("./routes/dispatchRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 
+const userRoutes = require("./routes/userRoutes");
+
+
 const app = express();
 
 // Middleware
-app.use(cors());
+// Middleware
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+];
+
+if (process.env.CLIENT_URL) {
+    allowedOrigins.push(process.env.CLIENT_URL);
+}
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(new Error("Not allowed by CORS"));
+        },
+        credentials: true,
+    })
+);
+
 app.use(express.json());
+
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
@@ -34,6 +66,9 @@ app.use("/api/procurement", procurementRoutes);
 app.use("/api/sales-orders", salesOrderRoutes);
 app.use("/api/dispatch", dispatchRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+
+
+app.use("/api/users", userRoutes);
 
 
 // Health check

@@ -96,6 +96,11 @@ const dispatchSchema = new mongoose.Schema(
             default: null,
         },
 
+        inventoryReturnedAt: {
+            type: Date,
+            default: null,
+        },
+
         status: {
             type: String,
             enum: [

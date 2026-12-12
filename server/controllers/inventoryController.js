@@ -182,6 +182,7 @@ const getLowStockProducts = async (req, res) => {
             return (
                 item.product &&
                 item.product.status === "active" &&
+                item.quantity > 0 &&
                 item.quantity <= item.reorderLevel
             );
         });

@@ -2,6 +2,8 @@
 const Vendor = require("../models/Vendor");
 const mongoose = require("mongoose");
 
+const PurchaseOrder = require("../models/PurchaseOrder");
+
 // Helper: validate MongoDB ID
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -291,6 +293,7 @@ const updateVendor = async (req, res) => {
 };
 
 // 5. Delete vendor
+// 5. Delete vendor safely
 const deleteVendor = async (req, res) => {
     try {
         const { id } = req.params;
@@ -311,6 +314,23 @@ const deleteVendor = async (req, res) => {
             });
         }
 
+        // Preserve vendors linked to purchase orders.
+        const purchaseOrderExists = await PurchaseOrder.exists({
+            vendor: id,
+        });
+
+        if (purchaseOrderExists) {
+            vendor.status = "inactive";
+            await vendor.save();
+
+            return res.status(200).json({
+                success: true,
+                message:
+                    "Vendor has purchase order history and was marked inactive instead of permanently deleted.",
+                data: vendor,
+            });
+        }
+
         await Vendor.findByIdAndDelete(id);
 
         return res.status(200).json({
@@ -318,6 +338,8 @@ const deleteVendor = async (req, res) => {
             message: "Vendor deleted successfully.",
         });
     } catch (error) {
+        console.error("Delete vendor error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to delete vendor.",

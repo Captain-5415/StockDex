@@ -8,6 +8,20 @@ const StockMovement = require("../models/StockMovement");
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
+const isValidUnitQuantity = (quantity, unit) => {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+        return false;
+    }
+
+    const wholeNumberUnits = ["piece", "box", "pack"];
+
+    if (wholeNumberUnits.includes(unit)) {
+        return Number.isInteger(quantity);
+    }
+
+    return true;
+};
+
 // 1. CREATE DISPATCH
 const createDispatch = async (req, res) => {
     let session;
@@ -71,10 +85,10 @@ const createDispatch = async (req, res) => {
 
             usedProducts.add(product.toString());
 
-            if (!Number.isInteger(quantity) || quantity < 1) {
+            if (!Number.isFinite(quantity) || quantity <= 0) {
                 return res.status(400).json({
                     success: false,
-                    message: "Dispatch quantity must be a positive integer.",
+                    message: "Dispatch quantity must be a positive number.",
                 });
             }
 
@@ -113,6 +127,25 @@ const createDispatch = async (req, res) => {
                 if (!orderItem) {
                     const error = new Error(
                         "Product does not belong to this sales order."
+                    );
+                    error.statusCode = 400;
+                    throw error;
+                }
+
+                const productData = await mongoose.model("Product")
+                    .findById(product)
+                    .select("unit")
+                    .session(session);
+
+                if (!productData) {
+                    const error = new Error("Product not found.");
+                    error.statusCode = 404;
+                    throw error;
+                }
+
+                if (!isValidUnitQuantity(quantity, productData.unit)) {
+                    const error = new Error(
+                        `Invalid quantity for unit '${productData.unit}'. This unit requires a whole number.`
                     );
                     error.statusCode = 400;
                     throw error;
@@ -353,8 +386,11 @@ const getDispatchById = async (req, res) => {
     }
 };
 
+
 // 4. UPDATE DELIVERY STATUS
 const updateDispatchStatus = async (req, res) => {
+    let session;
+
     try {
         const { id } = req.params;
         const { status } = req.body;
@@ -374,45 +410,119 @@ const updateDispatchStatus = async (req, res) => {
             returned: [],
         };
 
-        const dispatch = await Dispatch.findById(id);
+        const performedBy = req.user?._id || req.user?.id || null;
 
-        if (!dispatch) {
-            return res.status(404).json({
-                success: false,
-                message: "Dispatch not found.",
-            });
-        }
+        session = await mongoose.startSession();
 
-        if (!allowedTransitions[dispatch.status]?.includes(status)) {
-            return res.status(400).json({
-                success: false,
-                message: `Cannot change dispatch status from ${dispatch.status} to ${status}.`,
-            });
-        }
+        let updatedDispatch;
 
-        dispatch.status = status;
+        await session.withTransaction(async () => {
+            const dispatch = await Dispatch.findById(id).session(session);
 
-        if (status === "delivered") {
-            dispatch.deliveredAt = new Date();
-        }
+            if (!dispatch) {
+                const error = new Error("Dispatch not found.");
+                error.statusCode = 404;
+                throw error;
+            }
 
-        await dispatch.save();
+            if (!allowedTransitions[dispatch.status]?.includes(status)) {
+                const error = new Error(
+                    `Cannot change dispatch status from ${dispatch.status} to ${status}.`
+                );
+                error.statusCode = 400;
+                throw error;
+            }
+
+            // Restore inventory only when the goods are marked as returned.
+            if (status === "returned") {
+                if (dispatch.inventoryReturnedAt) {
+                    const error = new Error(
+                        "Inventory has already been restored for this dispatch."
+                    );
+                    error.statusCode = 400;
+                    throw error;
+                }
+
+                for (const item of dispatch.items) {
+                    const quantity = item.quantity;
+                    const product = item.product;
+
+                    const inventoryBefore = await Inventory.findOneAndUpdate(
+                        { product },
+                        {
+                            $inc: { quantity },
+                            $set: { lastStockUpdated: new Date() },
+                        },
+                        {
+                            new: false,
+                            session,
+                        }
+                    );
+
+                    if (!inventoryBefore) {
+                        const error = new Error(
+                            "Inventory record not found for a returned product."
+                        );
+                        error.statusCode = 400;
+                        throw error;
+                    }
+
+                    const previousQuantity = inventoryBefore.quantity;
+                    const newQuantity = previousQuantity + quantity;
+
+                    await StockMovement.create(
+                        [
+                            {
+                                product,
+                                movementType: "stock_in",
+                                quantity,
+                                previousQuantity,
+                                newQuantity,
+                                reference: dispatch.dispatchNumber,
+                                reason: `Inventory restored from returned dispatch ${dispatch.dispatchNumber}`,
+                                performedBy,
+                            },
+                        ],
+                        { session }
+                    );
+                }
+
+                // Record that inventory has been restored.
+                dispatch.inventoryReturnedAt = new Date();
+            }
+
+            dispatch.status = status;
+
+            if (status === "delivered") {
+                dispatch.deliveredAt = new Date();
+            }
+
+            await dispatch.save({ session });
+
+            updatedDispatch = dispatch;
+        });
 
         return res.status(200).json({
             success: true,
-            message: "Dispatch status updated successfully.",
-            data: dispatch,
+            message: status === "returned"
+                ? "Dispatch marked as returned and inventory restored successfully."
+                : "Dispatch status updated successfully.",
+            data: updatedDispatch,
         });
     } catch (error) {
         console.error("Update dispatch status error:", error);
 
-        return res.status(500).json({
+        return res.status(error.statusCode || 500).json({
             success: false,
-            message: "Failed to update dispatch status.",
-            error: error.message,
+            message: error.message || "Failed to update dispatch status.",
         });
+    } finally {
+        if (session) {
+            await session.endSession();
+        }
     }
 };
+
 
 module.exports = {
     createDispatch,

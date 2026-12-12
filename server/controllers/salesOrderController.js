@@ -10,6 +10,20 @@ const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 const roundAmount = (amount) =>
     Math.round((amount + Number.EPSILON) * 100) / 100;
 
+const isValidUnitQuantity = (quantity, unit) => {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+        return false;
+    }
+
+    const wholeNumberUnits = ["piece", "box", "pack"];
+
+    if (wholeNumberUnits.includes(unit)) {
+        return Number.isInteger(quantity);
+    }
+
+    return true;
+};
+
 // 1. CREATE SALES ORDER
 const createSalesOrder = async (req, res) => {
     try {
@@ -70,12 +84,23 @@ const createSalesOrder = async (req, res) => {
                 });
             }
 
+
             usedProducts.add(product.toString());
 
-            if (!Number.isInteger(quantity) || quantity < 1) {
+            // Fetch product before validating its unit.
+            const productData = await Product.findById(product);
+
+            if (!productData || productData.status !== "active") {
+                return res.status(404).json({
+                    success: false,
+                    message: "Product not found or inactive.",
+                });
+            }
+
+            if (!isValidUnitQuantity(quantity, productData.unit)) {
                 return res.status(400).json({
                     success: false,
-                    message: "Product quantity must be a positive integer.",
+                    message: `Invalid quantity for unit '${productData.unit}'. This unit requires a whole number.`,
                 });
             }
 
@@ -92,17 +117,9 @@ const createSalesOrder = async (req, res) => {
                 });
             }
 
-            const productData = await Product.findById(product);
-
-            if (!productData || productData.status !== "active") {
-                return res.status(404).json({
-                    success: false,
-                    message: "Product not found or inactive.",
-                });
-            }
-
             // Always use the product's stored selling price.
             const unitPrice = productData.sellingPrice;
+
             const itemSubtotal = roundAmount(unitPrice * quantity);
 
             if (discount > itemSubtotal) {

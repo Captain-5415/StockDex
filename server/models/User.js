@@ -25,6 +25,15 @@ const userSchema = new mongoose.Schema(
             ],
         },
 
+        phone: {
+            type: String,
+            trim: true,
+            match: [
+                /^\+?[1-9]\d{7,14}$/,
+                "Please enter a valid phone number",
+            ],
+        },
+
         password: {
             type: String,
             required: [true, "Password is required"],
@@ -42,6 +51,12 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ["active", "inactive", "suspended"],
             default: "active",
+        },
+
+        approvalStatus: {
+            type: String,
+            enum: ["pending", "approved", "rejected"],
+            default: "approved",
         },
 
         lastLogin: {

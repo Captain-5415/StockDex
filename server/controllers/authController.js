@@ -7,24 +7,32 @@ const generateToken = (userId) => {
     return jwt.sign(
         { id: userId },
         process.env.JWT_SECRET,
-        { expiresIn: "1d" }
+        {
+            expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+        }
     );
 };
 
-// Register user
+// Register user - Admin approval required
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, phone, password, role } = req.body;
 
-        // Check required fields
-        if (!name || !email || !password) {
+        if (!name || !email || !phone || !password || !role) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide name, email and password.",
+                message: "Please provide all required registration fields.",
             });
         }
 
-        // Check password length
+        // Public registration is restricted to Manager and Staff
+        if (!["manager", "staff"].includes(role)) {
+            return res.status(400).json({
+                success: false,
+                message: "Only Manager and Staff registration is allowed.",
+            });
+        }
+
         if (password.length < 8) {
             return res.status(400).json({
                 success: false,
@@ -32,7 +40,6 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Check existing user
         const existingUser = await User.findOne({
             email: email.toLowerCase().trim(),
         });
@@ -44,26 +51,27 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Create user (public registration always creates staff)
         const user = await User.create({
             name,
             email,
+            phone,
             password,
-            role: "staff",
+            role,
+            status: "active",
+            approvalStatus: "pending",
         });
-
-        const token = generateToken(user._id);
 
         return res.status(201).json({
             success: true,
-            message: "Registration successful.",
-            token,
+            message: "Registration submitted successfully. Please wait for Admin approval before logging in.",
             user: {
                 id: user._id,
                 name: user.name,
                 email: user.email,
+                phone: user.phone,
                 role: user.role,
                 status: user.status,
+                approvalStatus: user.approvalStatus,
             },
         });
     } catch (error) {
@@ -73,6 +81,15 @@ const registerUser = async (req, res) => {
                 message: "An account with this email already exists.",
             });
         }
+
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                success: false,
+                message: error.message,
+            });
+        }
+
+        console.error("Registration error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -93,7 +110,6 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // Explicitly include password for comparison
         const user = await User.findOne({
             email: email.toLowerCase().trim(),
         }).select("+password");
@@ -102,6 +118,21 @@ const loginUser = async (req, res) => {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password.",
+            });
+        }
+
+        // Check approval before allowing login
+        if (user.approvalStatus === "pending") {
+            return res.status(403).json({
+                success: false,
+                message: "Your registration is awaiting Admin approval.",
+            });
+        }
+
+        if (user.approvalStatus === "rejected") {
+            return res.status(403).json({
+                success: false,
+                message: "Your registration request has been rejected. Please contact the Admin.",
             });
         }
 
@@ -125,11 +156,15 @@ const loginUser = async (req, res) => {
                 id: user._id,
                 name: user.name,
                 email: user.email,
+                phone: user.phone,
                 role: user.role,
                 status: user.status,
+                approvalStatus: user.approvalStatus,
             },
         });
     } catch (error) {
+        console.error("Login error:", error.message);
+
         return res.status(500).json({
             success: false,
             message: "Login failed.",
@@ -145,8 +180,10 @@ const getMe = async (req, res) => {
             id: req.user._id,
             name: req.user.name,
             email: req.user.email,
+            phone: req.user.phone,
             role: req.user.role,
             status: req.user.status,
+            approvalStatus: req.user.approvalStatus,
             lastLogin: req.user.lastLogin,
         },
     });

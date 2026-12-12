@@ -3,6 +3,12 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 const mongoose = require("mongoose");
 
+const Inventory = require("../models/Inventory");
+const StockMovement = require("../models/StockMovement");
+const PurchaseOrder = require("../models/PurchaseOrder");
+const SalesOrder = require("../models/SalesOrder");
+const Dispatch = require("../models/Dispatch");
+
 // Helper: validate MongoDB ID
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -122,6 +128,22 @@ const createProduct = async (req, res) => {
             status,
         });
 
+        // Create initial inventory record for the new product
+        await Inventory.findOneAndUpdate(
+            { product: product._id },
+            {
+                $setOnInsert: {
+                    quantity: 0,
+                    reorderLevel: product.reorderLevel,
+                },
+            },
+            {
+                upsert: true,
+                new: true,
+                setDefaultsOnInsert: true,
+            }
+        );
+
         await product.populate("category", "name");
 
         return res.status(201).json({
@@ -133,6 +155,8 @@ const createProduct = async (req, res) => {
         return handleDuplicateError(error, res);
     }
 };
+
+
 
 // 2. Get all products (search, filter, pagination)
 const getProducts = async (req, res) => {
@@ -372,6 +396,13 @@ const updateProduct = async (req, res) => {
                 message: "Product not found.",
             });
         }
+        // Synchronize reorder level with inventory
+        if (updates.reorderLevel !== undefined) {
+            await Inventory.findOneAndUpdate(
+                { product: product._id },
+                { $set: { reorderLevel: updates.reorderLevel } }
+            );
+        }
 
         return res.status(200).json({
             success: true,
@@ -384,6 +415,7 @@ const updateProduct = async (req, res) => {
 };
 
 // 5. Delete product
+// 5. Delete product safely
 const deleteProduct = async (req, res) => {
     try {
         const { id } = req.params;
@@ -404,6 +436,41 @@ const deleteProduct = async (req, res) => {
             });
         }
 
+        // Check whether this product is referenced by other modules.
+        const [
+            inventoryExists,
+            movementExists,
+            purchaseOrderExists,
+            salesOrderExists,
+            dispatchExists,
+        ] = await Promise.all([
+            Inventory.exists({ product: id }),
+            StockMovement.exists({ product: id }),
+            PurchaseOrder.exists({ "items.product": id }),
+            SalesOrder.exists({ "items.product": id }),
+            Dispatch.exists({ "items.product": id }),
+        ]);
+
+        const hasReferences = [
+            inventoryExists,
+            movementExists,
+            purchaseOrderExists,
+            salesOrderExists,
+            dispatchExists,
+        ].some(Boolean);
+
+        if (hasReferences) {
+            product.status = "inactive";
+            await product.save();
+
+            return res.status(200).json({
+                success: true,
+                message:
+                    "Product has transaction history and was marked inactive instead of permanently deleted.",
+                data: product,
+            });
+        }
+
         await Product.findByIdAndDelete(id);
 
         return res.status(200).json({
@@ -411,6 +478,8 @@ const deleteProduct = async (req, res) => {
             message: "Product deleted successfully.",
         });
     } catch (error) {
+        console.error("Delete product error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to delete product.",

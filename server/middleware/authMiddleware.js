@@ -26,6 +26,14 @@ const protect = async (req, res, next) => {
             });
         }
 
+        // Only Admin-approved users can access protected routes
+        if (user.approvalStatus !== "approved") {
+            return res.status(403).json({
+                success: false,
+                message: "Your account has not been approved.",
+            });
+        }
+
         req.user = user;
 
         next();

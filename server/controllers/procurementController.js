@@ -612,13 +612,12 @@ const receivePurchaseOrder = async (req, res) => {
                     product: orderItem.product,
                 }).session(session);
 
-                // Inventory.reorderLevel remains authoritative.
-                // New inventory records start with reorderLevel 10.
+                // Initialize inventory with the product's configured reorder level.
                 if (!inventory) {
                     inventory = new Inventory({
                         product: orderItem.product,
                         quantity: 0,
-                        reorderLevel: 10,
+                        reorderLevel: product.reorderLevel,
                     });
                 }
 
