@@ -43,7 +43,10 @@ const handleDuplicateError = (error, res) => {
 };
 
 // 1. Create product
+
 const createProduct = async (req, res) => {
+    let session;
+
     try {
         const {
             name,
@@ -113,48 +116,66 @@ const createProduct = async (req, res) => {
             });
         }
 
-        const product = await Product.create({
-            name,
-            sku,
-            description,
-            category,
-            brand,
-            unit,
-            costPrice,
-            sellingPrice,
-            reorderLevel,
-            barcode,
-            imageUrl,
-            status,
+        session = await mongoose.startSession();
+
+        let createdProduct;
+
+        await session.withTransaction(async () => {
+            const [product] = await Product.create(
+                [
+                    {
+                        name,
+                        sku,
+                        description,
+                        category,
+                        brand,
+                        unit,
+                        costPrice,
+                        sellingPrice,
+                        reorderLevel,
+                        barcode,
+                        imageUrl,
+                        status,
+                    },
+                ],
+                { session }
+            );
+
+            await Inventory.findOneAndUpdate(
+                { product: product._id },
+                {
+                    $setOnInsert: {
+                        quantity: 0,
+                        reorderLevel: product.reorderLevel,
+                    },
+                },
+                {
+                    upsert: true,
+                    new: true,
+                    setDefaultsOnInsert: true,
+                    session,
+                }
+            );
+
+            createdProduct = product;
         });
 
-        // Create initial inventory record for the new product
-        await Inventory.findOneAndUpdate(
-            { product: product._id },
-            {
-                $setOnInsert: {
-                    quantity: 0,
-                    reorderLevel: product.reorderLevel,
-                },
-            },
-            {
-                upsert: true,
-                new: true,
-                setDefaultsOnInsert: true,
-            }
-        );
-
-        await product.populate("category", "name");
+        await createdProduct.populate("category", "name");
 
         return res.status(201).json({
             success: true,
             message: "Product created successfully.",
-            data: product,
+            data: createdProduct,
         });
     } catch (error) {
         return handleDuplicateError(error, res);
+    } finally {
+        if (session) {
+            await session.endSession();
+        }
     }
 };
+
 
 
 

@@ -100,7 +100,7 @@ const createSalesOrder = async (req, res) => {
             if (!isValidUnitQuantity(quantity, productData.unit)) {
                 return res.status(400).json({
                     success: false,
-                    message: `Invalid quantity for unit '${productData.unit}'. This unit requires a whole number.`,
+                    message: `Invalid quantity for unit '${productData.unit}'. Piece, box, and pack quantities must be whole numbers; measurement units may use decimals.`,
                 });
             }
 

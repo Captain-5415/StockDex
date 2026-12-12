@@ -25,6 +25,8 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const userRoutes = require("./routes/userRoutes");
 
+const AdminGuard = require("./models/AdminGuard");
+
 
 const app = express();
 
@@ -84,6 +86,13 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
     try {
         await connectDB();
+
+        // Initialize the shared administrator-management guard
+        await AdminGuard.updateOne(
+            { _id: "admin-management" },
+            { $setOnInsert: { revision: 0 } },
+            { upsert: true }
+        );
 
         app.listen(PORT, () => {
             console.log(`StockDex server running on port ${PORT}`);

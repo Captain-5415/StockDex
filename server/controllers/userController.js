@@ -1,5 +1,6 @@
 
 const User = require("../models/User");
+const AdminGuard = require("../models/AdminGuard");
 const mongoose = require("mongoose");
 
 // Validate MongoDB ID
@@ -237,7 +238,10 @@ const rejectUser = async (req, res) => {
 };
 
 // 5. Update account status
+
 const updateUserStatus = async (req, res) => {
+    let session;
+
     try {
         const { id } = req.params;
         const { status } = req.body;
@@ -263,39 +267,65 @@ const updateUserStatus = async (req, res) => {
             });
         }
 
-        const user = await User.findById(id);
+        session = await mongoose.startSession();
 
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found.",
-            });
-        }
+        let updatedUser = null;
+        let failure = null;
 
-        if (
-            user.role === "admin" &&
-            status !== "active"
-        ) {
-            const activeAdminCount = await User.countDocuments({
-                role: "admin",
-                status: "active",
-            });
+        await session.withTransaction(async () => {
+            failure = null;
+            updatedUser = null;
 
-            if (activeAdminCount <= 1) {
-                return res.status(400).json({
-                    success: false,
-                    message: "The last active Admin account cannot be deactivated or suspended.",
-                });
+            const user = await User.findById(id).session(session);
+
+            if (!user) {
+                failure = {
+                    status: 404,
+                    message: "User not found.",
+                };
+                return;
             }
-        }
 
-        user.status = status;
-        await user.save();
+            if (user.role === "admin" && status !== "active") {
+                // Serialize administrator deactivation and suspension.
+                await AdminGuard.updateOne(
+                    { _id: "admin-management" },
+                    { $inc: { revision: 1 } },
+                    { session }
+                );
+
+                const activeAdminCount = await User.countDocuments({
+                    role: "admin",
+                    status: "active",
+                }).session(session);
+
+                if (activeAdminCount <= 1) {
+                    failure = {
+                        status: 400,
+                        message:
+                            "The last active Admin account cannot be deactivated or suspended.",
+                    };
+                    return;
+                }
+            }
+
+            user.status = status;
+            await user.save({ session });
+
+            updatedUser = user;
+        });
+
+        if (failure) {
+            return res.status(failure.status).json({
+                success: false,
+                message: failure.message,
+            });
+        }
 
         return res.status(200).json({
             success: true,
             message: "User account status updated successfully.",
-            data: sanitizeUser(user),
+            data: sanitizeUser(updatedUser),
         });
     } catch (error) {
         console.error("Update user status error:", error);
@@ -304,11 +334,19 @@ const updateUserStatus = async (req, res) => {
             success: false,
             message: "Failed to update user status.",
         });
+    } finally {
+        if (session) {
+            await session.endSession();
+        }
     }
 };
 
+
 // 6. Permanently delete user
+
 const deleteUser = async (req, res) => {
+    let session;
+
     try {
         const { id } = req.params;
 
@@ -326,31 +364,70 @@ const deleteUser = async (req, res) => {
             });
         }
 
-        const user = await User.findById(id);
+        session = await mongoose.startSession();
 
-        if (!user) {
+        let failure = null;
+        let deleted = false;
+
+        await session.withTransaction(async () => {
+            failure = null;
+            deleted = false;
+
+            const user = await User.findById(id).session(session);
+
+            if (!user) {
+                failure = {
+                    status: 404,
+                    message: "User not found.",
+                };
+                return;
+            }
+
+            if (user.role === "admin") {
+                // Serialize administrator deletion with other admin changes.
+                await AdminGuard.updateOne(
+                    { _id: "admin-management" },
+                    { $inc: { revision: 1 } },
+                    { session }
+                );
+
+                const adminCount = await User.countDocuments({
+                    role: "admin",
+                    status: "active",
+                    approvalStatus: "approved",
+                }).session(session);
+
+                if (adminCount <= 1) {
+                    failure = {
+                        status: 400,
+                        message:
+                            "The last active Admin account cannot be deleted.",
+                    };
+                    return;
+                }
+            }
+
+            await User.deleteOne(
+                { _id: id },
+                { session }
+            );
+
+            deleted = true;
+        });
+
+        if (failure) {
+            return res.status(failure.status).json({
+                success: false,
+                message: failure.message,
+            });
+        }
+
+        if (!deleted) {
             return res.status(404).json({
                 success: false,
                 message: "User not found.",
             });
         }
-
-        if (user.role === "admin") {
-            const adminCount = await User.countDocuments({
-                role: "admin",
-                status: "active",
-                approvalStatus: "approved",
-            });
-
-            if (adminCount <= 1) {
-                return res.status(400).json({
-                    success: false,
-                    message: "The last active Admin account cannot be deleted.",
-                });
-            }
-        }
-
-        await User.findByIdAndDelete(id);
 
         return res.status(200).json({
             success: true,
@@ -363,8 +440,13 @@ const deleteUser = async (req, res) => {
             success: false,
             message: "Failed to delete user.",
         });
+    } finally {
+        if (session) {
+            await session.endSession();
+        }
     }
 };
+
 
 module.exports = {
     getUsers,

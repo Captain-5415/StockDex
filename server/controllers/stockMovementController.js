@@ -7,6 +7,20 @@ const StockMovement = require("../models/StockMovement");
 // Helper: validate MongoDB ID
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
+const isValidUnitQuantity = (quantity, unit) => {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+        return false;
+    }
+
+    const wholeNumberUnits = ["piece", "box", "pack"];
+
+    if (wholeNumberUnits.includes(unit)) {
+        return Number.isInteger(quantity);
+    }
+
+    return true;
+};
+
 // Helper: process stock movement safely
 const processMovement = async (
     req,
@@ -55,6 +69,13 @@ const processMovement = async (
             if (existingProduct.status !== "active") {
                 const error = new Error(
                     "Cannot update stock for an inactive product."
+                );
+                error.statusCode = 400;
+                throw error;
+            }
+            if (!isValidUnitQuantity(movementQuantity, existingProduct.unit)) {
+                const error = new Error(
+                    `Invalid quantity for unit '${existingProduct.unit}'. Piece, box, and pack quantities must be whole numbers.`
                 );
                 error.statusCode = 400;
                 throw error;
@@ -198,6 +219,16 @@ const adjustStock = async (req, res) => {
             if (existingProduct.status !== "active") {
                 const error = new Error(
                     "Cannot adjust stock for an inactive product."
+                );
+                error.statusCode = 400;
+                throw error;
+            }
+            if (
+                targetQuantity !== 0 &&
+                !isValidUnitQuantity(targetQuantity, existingProduct.unit)
+            ) {
+                const error = new Error(
+                    `Invalid quantity for unit '${existingProduct.unit}'. Piece, box, and pack quantities must be whole numbers.`
                 );
                 error.statusCode = 400;
                 throw error;

@@ -11,7 +11,7 @@ const dispatchItemSchema = new mongoose.Schema({
     quantity: {
         type: Number,
         required: true,
-        min: 1,
+        min: 0,
     },
 });
 
@@ -60,7 +60,7 @@ const dispatchSchema = new mongoose.Schema(
         totalItems: {
             type: Number,
             required: true,
-            min: 1,
+            min: 0,
         },
 
         courierCompany: {
