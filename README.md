@@ -343,7 +343,8 @@ Add your actual application screenshots using the following suggested filenames:
 ### Project Demonstration
 
 - GitHub Repository: https://github.com/Captain-5415/StockDex
-- Live Application: Not deployed yet.
+- Live Application: https://stock-dex.vercel.app
+- Backend API: https://stockdex-api.onrender.com
 <!-- - Demo Video: Add your demonstration video link here after uploading it. -->
 
 ---
