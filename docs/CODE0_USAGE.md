@@ -1,8 +1,8 @@
-# StockDex – CodeZero AI Development Usage Documentation
+# StockDex – Code0 AI Development Usage Documentation
 
 **Project:** StockDex – Inventory Management System  
 **Technology:** MERN Stack  
-**AI Development Tool:** CodeZero VS Code Extension  
+**AI Development Tool:** Code0 VS Code Extension  
 **Publisher:** Frigga Labs  
 **Extension:** https://marketplace.visualstudio.com/items?itemName=frigga.code0  
 **Development Date:** 12 December 2026
@@ -11,40 +11,84 @@
 
 ## 1. Introduction
 
-CodeZero was used during the StockDex development and finalization process to assist with understanding the application architecture, investigating backend implementation, analyzing database integration, reviewing React components, and evaluating testing and refactoring opportunities.
+Code0 was used as an AI development assistant during the StockDex development and finalization process.
 
-The tool was used within Visual Studio Code with the existing StockDex repository.
+Five development-related activities were performed using the Code0 VS Code extension. These activities covered application architecture understanding, backend debugging, database integration analysis, React frontend review, and testing and refactoring assessment.
 
-AI-generated observations and recommendations were reviewed before being considered for the project. No changes were made to the application during these five documented review activities.
+Code0 was used to inspect the existing StockDex source code, identify potential issues, explain implementation details, and recommend improvements.
+
+All five documented activities were conducted in read-only mode. Code0 was instructed not to modify, create, or delete application files.
+
+The AI-generated findings were reviewed against the existing source code rather than accepted without verification.
 
 ## 2. Development Activities
 
 ### Activity 1 – MERN Architecture Understanding
 
-**Objective:** Understand the existing StockDex application architecture.
+**Objective:** Understand the architecture and implementation of the existing StockDex MERN application.
 
-**Prompt given to CodeZero:**
+**Actual prompt given to Code0:**
 
-"Analyze the existing StockDex MERN project. Explain its overall architecture, frontend and backend folder structures, API communication, authentication, MongoDB integration, module interactions, and potential architectural improvements. Do not modify any files. Base your analysis on the actual source code."
+> I am working on an existing MERN Stack Inventory Management System called StockDex.
+>
+> Please analyze and explain the existing project architecture.
+>
+> Technology stack:
+>
+> - MongoDB Atlas
+> - Express.js
+> - React.js
+> - Node.js
+> - Vite
+> - Tailwind CSS v4
+> - Axios
+> - JWT Authentication
+>
+> Please inspect the existing project and explain:
+>
+> 1. Overall project architecture.
+> 2. Frontend folder structure and responsibilities.
+> 3. Backend folder structure and responsibilities.
+> 4. How React communicates with Express APIs.
+> 5. How authentication and authorization work.
+> 6. How MongoDB and Mongoose are integrated.
+> 7. How the different modules interact with each other.
+> 8. Important architectural observations and potential improvements.
+>
+> IMPORTANT:
+>
+> - This is an existing, working project.
+> - Do not create, edit, delete or modify any files.
+> - Do not execute commands that change the project.
+> - Only inspect and explain the existing implementation.
+> - Base your analysis on actual source code, not assumptions.
+> - Mention any areas you cannot verify.
 
 **AI Assistance:**
 
-CodeZero analyzed the existing frontend and backend structure and explained:
+Code0 analyzed the existing frontend and backend architecture and explained:
 
-- React frontend architecture.
-- Express backend organization.
-- API service integration using Axios.
-- JWT authentication and authorization.
-- MongoDB and Mongoose relationships.
-- Interactions between inventory, procurement, sales, dispatch and dashboard modules.
+- React application structure and component organization.
+- Express backend structure and responsibilities.
+- API communication using Axios.
+- JWT authentication and role-based authorization.
+- MongoDB Atlas configuration and Mongoose relationships.
+- Interactions between products, categories, inventory, procurement, sales orders, dispatches, and dashboard modules.
+- Potential architectural improvements.
+
+It also identified observations involving backend service organization, route wiring, and the absence of an automated backend testing setup.
 
 **Independent Verification:**
 
-The reported architecture and referenced file paths were reviewed against the existing project structure. The analysis was limited to source-code inspection; no runtime behavior was tested.
+The architecture, referenced folder structures, API routes, authentication implementation, and database model relationships were reviewed against the existing source code.
+
+The report was treated as a source-code inspection, not proof of live MongoDB connectivity or runtime behavior.
 
 **Final Outcome:**
 
-A structured understanding of the existing StockDex architecture was obtained without modifying the application.
+A structured understanding of the StockDex MERN architecture was obtained. The analysis provided a foundation for subsequent backend, database, and frontend investigations.
+
+No application files were modified.
 
 ---
 
@@ -52,44 +96,98 @@ A structured understanding of the existing StockDex architecture was obtained wi
 
 **Objective:** Investigate a suspected issue in Sales Order route configuration.
 
-**Prompt given to CodeZero:**
+**Actual prompt given to Code0:**
 
-"Investigate the Sales Order route wiring. Check whether dispatchSalesOrder is imported, whether the controller function exists and is exported, whether the route is registered, and whether the situation creates a runtime issue. Do not modify files. Provide source-code evidence."
+> Please investigate the Sales Order route wiring identified in your previous architecture analysis.
+>
+> Specifically inspect:
+>
+> - server/routes/salesOrderRoutes.js
+> - The controller imported by that route.
+>
+> Verify:
+>
+> 1. Whether dispatchSalesOrder is imported.
+> 2. Whether the corresponding controller function actually exists.
+> 3. Whether it is exported correctly.
+> 4. Whether the route is registered correctly.
+> 5. Whether this creates a real runtime or API issue.
+>
+> Do not modify any files.
+> Do not suggest changes without showing the exact source-code evidence.
+> Only report verified findings and explain any uncertainty.
 
 **AI Assistance:**
 
-CodeZero investigated:
+Code0 investigated the Sales Order route configuration and its controller implementation.
 
-- salesOrderRoutes.js
-- salesOrderController.js
-- dispatchRoutes.js
-- Backend route registration in server.js
+It examined:
 
-It identified an imported but unused dispatchSalesOrder reference.
+- `salesOrderRoutes.js`
+- `salesOrderController.js`
+- `dispatchRoutes.js`
+- Backend route registration in `server.js`
+
+It identified that `dispatchSalesOrder` was imported but was not defined or exported by the Sales Order controller.
 
 **Independent Verification:**
 
-The reported controller exports and route declarations were reviewed. The investigation distinguished an unused import from an actual Express runtime failure.
+The relevant controller exports, route declarations, and backend route registration were reviewed.
+
+The investigation established:
+
+- `dispatchSalesOrder` was imported.
+- The corresponding controller function was not defined or exported.
+- The imported function was not used in the Sales Order routes.
+- A separate dispatch router was mounted at `/api/dispatch`.
+
+The unused import alone did not establish an Express runtime failure.
 
 **Final Outcome:**
 
-No runtime failure was established from the unused import. Dispatch functionality was identified in the separate dispatch router. No unnecessary backend modifications were made.
+The suspected route issue was investigated and its actual impact was clarified.
+
+The existing separate dispatch implementation was preserved, and no unnecessary backend changes were made.
 
 ---
 
 ### Activity 3 – MongoDB and Database Integration Analysis
 
-**Objective:** Understand database integration and identify potential consistency risks.
+**Objective:** Understand MongoDB integration and identify potential database consistency issues.
 
-**Prompt given to CodeZero:**
+**Actual prompt given to Code0:**
 
-"Analyze MongoDB Atlas configuration, Mongoose models, database relationships, inventory operations, stock movements, procurement, sales orders, dispatches, transactions, validation and error handling. Do not access environment secrets or perform database operations. Do not modify files."
+> I want to investigate the MongoDB and Mongoose integration in my existing StockDex MERN application.
+>
+> Please inspect the existing source code and analyze:
+>
+> 1. MongoDB Atlas connection configuration.
+> 2. Mongoose models and their relationships.
+> 3. Product and Category database relationships.
+> 4. Inventory quantity management.
+> 5. Stock Movement database operations.
+> 6. Procurement and Sales Order database operations.
+> 7. MongoDB transactions and session handling.
+> 8. Database validation and error handling.
+>
+> For each area, identify the relevant files and explain how the implementation works.
+>
+> Also identify any potential database consistency issues or improvements.
+>
+> IMPORTANT:
+>
+> - Do not modify any files.
+> - Do not access or display .env secrets.
+> - Do not print database credentials or connection strings.
+> - Do not execute database write operations.
+> - Base conclusions on actual source code.
+> - Clearly distinguish verified findings from suggestions.
 
 **AI Assistance:**
 
-CodeZero examined:
+Code0 examined:
 
-- MongoDB connection configuration.
+- MongoDB Atlas connection configuration.
 - Mongoose models and ObjectId references.
 - Product and Category relationships.
 - Inventory quantity management.
@@ -98,104 +196,229 @@ CodeZero examined:
 - MongoDB transaction handling.
 - Database validation and error handling.
 
-It identified potential consistency issues involving product and inventory synchronization, fractional quantities, dispatch returns and manual stock movements.
+It identified several potential consistency issues:
+
+1. Product creation and inventory initialization were separate database operations.
+2. Fractional quantity validation differed between controllers and schemas.
+3. Returning a dispatch restored inventory without updating the associated Sales Order's dispatched quantity or status.
+4. Manual stock operations had inconsistent unit-quantity validation.
+5. Database error handling varied across controllers.
 
 **Independent Verification:**
 
-The findings and cited source locations were reviewed. Live MongoDB connectivity, transaction execution and database behavior were not independently tested.
+The reported source locations and implementation details were reviewed.
+
+The analysis was limited to source-code inspection. Live MongoDB connectivity, transaction execution, and actual database behavior were not tested as part of this activity.
 
 **Final Outcome:**
 
-A database integration analysis was obtained, including potential improvements to data consistency and validation.
+A detailed database integration analysis was obtained, identifying areas for improving transaction consistency, quantity validation, return synchronization, and error handling.
+
+No database credentials were exposed, and no database write operations or application file modifications were performed.
 
 ---
 
 ### Activity 4 – React Frontend Component Review
 
-**Objective:** Review the existing React frontend and identify possible improvements.
+**Objective:** Review the existing React frontend and identify potential bugs and maintainability improvements.
 
-**Prompt given to CodeZero:**
+**Actual prompt given to Code0:**
 
-"Review the existing StockDex React frontend, including component architecture, authentication context, protected routes, Axios integration, state management, forms, validation, loading states, accessibility and performance. Pay particular attention to Products, Categories, Inventory and Dashboard. Do not modify files."
+> I want to perform a React frontend code review of my existing StockDex Inventory Management System.
+>
+> Please inspect the existing React frontend and analyze:
+>
+> 1. React component architecture and reusability.
+> 2. Authentication context and protected routing.
+> 3. API service integration using Axios.
+> 4. State management and React hooks.
+> 5. Form handling and validation.
+> 6. Loading states and error handling.
+> 7. Component performance and unnecessary re-rendering.
+> 8. Tailwind CSS v4 usage and UI consistency.
+>
+> Pay particular attention to the Products, Categories, Inventory and Dashboard modules.
+>
+> Identify:
+>
+> - Good implementation practices.
+> - Potential bugs.
+> - Unnecessary code or duplication.
+> - Accessibility improvements.
+> - Performance optimization opportunities.
+>
+> For every important finding, mention the exact file path and explain the evidence.
+>
+> IMPORTANT:
+>
+> - This is an existing working application.
+> - Do not modify, create or delete files.
+> - Do not redesign existing pages.
+> - Do not change backend code.
+> - Do not assume that a suggested improvement is an actual bug.
+> - Clearly separate verified observations from recommendations.
 
 **AI Assistance:**
 
-CodeZero reviewed the frontend implementation and identified:
+Code0 reviewed the frontend implementation and identified:
 
 - Component organization and reusability.
-- API service integration.
+- Authentication context and protected routes.
+- Axios API integration.
 - React state and hooks.
-- Loading and error handling.
+- Form handling and validation.
+- Loading and error states.
 - Potential overlapping API requests.
 - Inventory filtering and pagination behavior.
 - Accessibility improvements.
 - Unused product components and CSS duplication.
 
+Important observations included the possibility of failed inventory requests being displayed as zero stock, inventory filtering being limited to the current page, and overlapping requests potentially displaying stale results.
+
 **Independent Verification:**
 
-The findings were reviewed against the referenced frontend source locations. No runtime, accessibility or performance tests were executed during this review.
+The findings were reviewed against the referenced frontend source files.
+
+The analysis was a static source-code review. Runtime behavior, accessibility compliance, and performance improvements were not independently measured during this activity.
 
 **Final Outcome:**
 
-A frontend review report was obtained with potential bug investigations and maintainability recommendations. No existing UI functionality was changed.
+A detailed frontend review report was obtained, highlighting potential bugs, maintainability concerns, and performance and accessibility improvements.
+
+The findings were retained for the final application audit without automatically modifying existing frontend functionality.
 
 ---
 
 ### Activity 5 – Testing and Refactoring Review
 
-**Objective:** Evaluate testing capabilities and identify finalization improvements.
+**Objective:** Evaluate the existing testing setup, code quality, error handling, and deployment readiness.
 
-**Prompt given to CodeZero:**
+**Actual prompt given to Code0:**
 
-"Inspect the client and server projects. Analyze ESLint configuration, available scripts, automated testing, API validation, error handling, component organization, backend duplication, production configuration and deployment readiness. Recommend an appropriate testing strategy. Do not modify files, install packages or access environment secrets."
+> I want to perform a testing and refactoring review of my existing StockDex MERN Inventory Management System.
+>
+> Please inspect both the client and server projects.
+>
+> Analyze the following:
+>
+> 1. Frontend ESLint configuration and available scripts.
+> 2. Backend package scripts and testing setup.
+> 3. Existing automated tests, if any.
+> 4. API error handling and validation consistency.
+> 5. React component duplication and code organization.
+> 6. Backend controller duplication and maintainability.
+> 7. Build configuration and production readiness.
+> 8. Security and environment configuration practices.
+> 9. Potential performance bottlenecks.
+> 10. Recommended testing strategy for the complete application.
+>
+> Please identify:
+>
+> - Existing testing capabilities.
+> - Missing automated tests.
+> - Important regression-testing scenarios.
+> - Refactoring opportunities.
+> - High-priority risks before deployment.
+>
+> For every finding, mention the exact file path and supporting source-code evidence.
+>
+> IMPORTANT:
+>
+> - Do not modify any files.
+> - Do not install packages.
+> - Do not run database write operations.
+> - Do not access or display environment secrets.
+> - Do not run destructive commands.
+> - Do not assume a suggested refactoring is necessary.
+> - Separate verified findings from recommendations.
+>
+> The objective is to assess the existing application before final documentation and deployment.
 
 **AI Assistance:**
 
-CodeZero reviewed:
+Code0 inspected both the client and server projects and reviewed:
 
-- Frontend lint and build scripts.
-- Backend testing configuration.
-- Existing automated test coverage.
+- Frontend ESLint and build scripts.
+- Backend package scripts and testing configuration.
+- Existing automated testing coverage.
 - API validation and error handling.
-- Backend code organization.
-- Frontend performance opportunities.
+- Backend controller organization and duplication.
+- Frontend component organization.
 - Environment configuration and deployment requirements.
+- Potential performance bottlenecks.
+- Recommended regression-testing strategies.
 
-It reported that no automated test files were found in the inspected client and server directories and identified opportunities for API integration, component and end-to-end testing.
+It reported that no automated test files were found in the inspected client and server directories and that the backend test script was not configured with an actual test suite.
+
+It also recommended component testing, API integration testing, transaction testing, end-to-end workflows, and CI checks.
 
 **Independent Verification:**
 
-The reported package scripts and testing observations were reviewed. No new tests were implemented or executed as part of this activity.
+The reported package scripts, ESLint configuration, project structure, and testing observations were reviewed.
+
+The available frontend lint and build scripts were identified. The backend package configuration was also inspected.
+
+No new automated tests were implemented or executed as part of this read-only review.
 
 **Final Outcome:**
 
-A testing and refactoring assessment was obtained, including a proposed testing strategy for future regression testing and deployment preparation.
+A testing and refactoring assessment was obtained, identifying the existing testing capabilities, missing automated tests, potential maintainability improvements, and important deployment considerations.
+
+The report provided a practical testing strategy for future regression testing and deployment preparation.
+
+No application files were modified.
 
 ---
 
 ## 3. Overall Outcome
 
-CodeZero assisted with five development-related activities during the StockDex finalization process.
+Code0 assisted with five development-related activities during the StockDex development and finalization process.
 
-The activities improved understanding of the existing application, supported backend investigation, clarified database relationships, identified frontend improvement opportunities and provided a testing strategy.
+| Activity                        | Outcome                         |
+| ------------------------------- | ------------------------------- |
+| MERN Architecture Understanding | Architecture analysis completed |
+| Backend Debugging               | Route investigation completed   |
+| MongoDB Integration             | Database analysis completed     |
+| React Frontend Review           | Frontend review completed       |
+| Testing and Refactoring         | Testing assessment completed    |
 
-The five activities were conducted as read-only reviews. No application files were modified by CodeZero during these documented sessions.
+The five activities helped improve understanding of the application architecture, investigate backend implementation, examine database relationships, review frontend quality, and assess testing and deployment readiness.
 
-## 4. Verification and Evidence
+The activities were conducted as read-only reviews. Code0 was used as an AI-assisted analysis tool, while implementation decisions and verification remained part of the development process.
 
-The following evidence should accompany the project submission:
+## 4. Independent Verification Approach
 
-1. Screenshot of CodeZero installed and open in Visual Studio Code.
-2. Screenshot of the architecture analysis.
+Code0-generated observations were treated as recommendations requiring independent review.
+
+The verification approach included:
+
+- Reviewing the referenced source files and implementation.
+- Checking API routes and controller exports.
+- Examining Mongoose models and database operations.
+- Reviewing frontend component and service implementations.
+- Inspecting package scripts and ESLint configuration.
+- Distinguishing source-level observations from confirmed runtime issues.
+- Preserving the existing application when no modification was necessary.
+
+Not all identified issues were reproduced through runtime tests. Live database behavior and deployment configuration were not established through these five read-only activities.
+
+## 5. Evidence for Submission
+
+The following evidence should accompany the project submission where available:
+
+1. Screenshot showing Code0 installed and open in Visual Studio Code.
+2. Screenshot of the architecture analysis interaction.
 3. Screenshot of the backend route investigation.
 4. Screenshot of the database integration analysis.
 5. Screenshot of the React frontend review.
 6. Screenshot of the testing and refactoring review.
 
-The screenshots should show genuine CodeZero interactions and their corresponding responses.
+These screenshots should represent genuine Code0 interactions and corresponding responses.
 
-## 5. Conclusion
+## 6. Conclusion
 
-CodeZero was used as an AI-assisted development tool to support the understanding, investigation and review of the existing StockDex MERN application.
+Code0 was used as an AI-assisted development tool to support the analysis, investigation, and review of the existing StockDex MERN application.
 
-Its suggestions were treated as recommendations requiring review rather than automatically accepted changes. The existing application and its completed modules were preserved throughout these activities.
+The five activities demonstrated the use of an AI development tool for understanding application architecture, investigating backend routes, analyzing database integration, reviewing React components, and assessing testing and refactoring opportunities.
+
+AI-generated recommendations were reviewed critically rather than accepted automatically. The five documented activities were performed in read-only mode, preserving the existing application implementation.

@@ -338,62 +338,55 @@ Add your actual application screenshots using the following suggested filenames:
 <!-- - Demo Video: Add your demonstration video link here after uploading it. -->
 
 ---
-
 ## 8. AI Development Experience – Code0
 
-Code0, a VS Code extension, was used as an AI development assistant during the StockDex development process.
+Code0, the VS Code extension, was used as an AI development assistant during the StockDex development process.
 
-It helped with code analysis, identifying potential issues, reviewing implementation quality, and understanding areas that required improvement.
+Five structured, read-only review activities were performed to understand the application architecture, investigate potential backend issues, analyze database integration, review frontend components, and evaluate testing and refactoring opportunities.
 
-AI assistance was used as a development aid, while implementation decisions and verification remained part of the development workflow.
+### Development Activities
 
-### Specific Development Activities Using Code0
+1. **MERN Architecture Understanding**
+   - Reviewed the overall MERN application architecture.
+   - Examined frontend and backend folder structures.
+   - Analyzed React-to-Express API communication.
+   - Reviewed authentication, authorization, and database integration.
 
-**1. Backend Code Review and Architecture Analysis**
+2. **Backend Debugging and API Route Investigation**
+   - Investigated the `dispatchSalesOrder` controller import and export.
+   - Examined sales order route registration.
+   - Compared the sales order routes with the separate dispatch routes.
+   - Identified source-code inconsistencies without claiming an unverified runtime failure.
 
-- Used Code0 to review backend modules and identify potential implementation issues.
-- Examined controller logic, models, and API workflows.
-- Reviewed the overall backend structure.
+3. **MongoDB and Database Integration Analysis**
+   - Reviewed MongoDB Atlas configuration and Mongoose models.
+   - Examined product, inventory, stock movement, procurement, sales order, and dispatch workflows.
+   - Identified potential data consistency and quantity validation issues.
 
-**2. Admin Account Protection**
+4. **React Frontend Component Review**
+   - Reviewed component organization and reusability.
+   - Examined authentication context, protected routes, and Axios integration.
+   - Evaluated forms, state management, loading and error handling, and frontend performance considerations.
 
-- Used Code0's code review findings to identify a potential race condition in concurrent admin account deactivation or deletion.
-- Reviewed the proposed transaction-based protection.
-- Verified the updated backend code.
-
-**3. Product Creation and Inventory Consistency**
-
-- Reviewed the product creation workflow.
-- Identified a potential consistency issue when product creation succeeded but inventory initialization failed.
-- Implemented a transaction-based approach to keep both operations consistent.
-
-**4. Inventory Quantity Validation**
-
-- Reviewed quantity validation across stock movements, sales orders, dispatches, and inventory adjustments.
-- Identified inconsistent handling of whole-number and fractional quantities.
-- Improved validation based on product measurement units.
-
-**5. Procurement Workflow Review**
-
-- Reviewed the purchase order details and receiving workflow.
-- Identified a stale-data issue when purchase order details failed to load.
-- Updated the frontend workflow to prevent opening the receiving modal with outdated order information.
+5. **Testing and Refactoring Review**
+   - Examined available frontend and backend scripts.
+   - Reviewed automated testing availability.
+   - Identified opportunities to improve validation, error handling, component organization, and testing coverage.
 
 ### Independent Verification
 
-AI-generated suggestions were not treated as automatically correct.
+Code0's activities were limited to source-code analysis and recommendations. Its findings were not treated as proof of runtime failures.
 
-The implementation was independently checked through:
+The project was independently reviewed through source-code inspection, frontend ESLint checks, production builds, backend startup and MongoDB connection checks, and API testing with Postman during development.
 
-- Reviewing modified source code.
-- Running Node.js syntax checks on updated backend files.
-- Running ESLint on frontend components.
-- Running the Vite production build.
-- Starting the backend and verifying its MongoDB Atlas connection.
-- Testing application workflows through the browser and Postman.
+These verification activities were part of the overall development process and were not claimed as tests executed by Code0.
 
-**Outcome:** Code0 helped identify potential bugs and improve code quality. The development process combined AI-assisted analysis with manual code review, implementation, and verification.
+### Documentation
 
+- [Detailed Code0 Activity Report](docs/CODE0_USAGE.md)
+- [Known Project Limitations](docs/KNOWN_LIMITATIONS.md)
+
+**Outcome:** Code0 supported structured code analysis and helped identify areas requiring further review. Implementation decisions and verification remained part of the development process.
 ---
 
 ## 9. Key Learning Outcomes
