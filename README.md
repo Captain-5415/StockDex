@@ -386,7 +386,7 @@ These verification activities were part of the overall development process and w
 - [Detailed Code0 Activity Report](docs/CODE0_USAGE.md)
 - [Known Project Limitations](docs/KNOWN_LIMITATIONS.md)
 
-**Outcome:** Code0 supported structured code analysis and helped identify areas requiring further review. Implementation decisions and verification remained part of the development process.
+Outcome: Code0 supported structured code analysis and helped identify areas requiring further review. Implementation decisions and verification remained part of the development process.
 ---
 
 ## 9. Key Learning Outcomes
