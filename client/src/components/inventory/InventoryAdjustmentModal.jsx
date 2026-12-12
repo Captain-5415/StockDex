@@ -19,6 +19,9 @@ function InventoryAdjustmentModal({
     const product = inventory.product
     const currentQuantity = Number(inventory.quantity ?? 0)
 
+    const wholeNumberUnits = ['piece', 'box', 'pack']
+    const requiresWholeNumber = wholeNumberUnits.includes(product?.unit)
+
     const handleSubmit = async (event) => {
         event.preventDefault()
         setError('')
@@ -30,8 +33,16 @@ function InventoryAdjustmentModal({
 
         const targetQuantity = Number(newQuantity)
 
-        if (!Number.isInteger(targetQuantity) || targetQuantity < 0) {
-            setError('Enter a valid whole number greater than or equal to zero.')
+        if (
+            !Number.isFinite(targetQuantity) ||
+            targetQuantity < 0 ||
+            (requiresWholeNumber && !Number.isInteger(targetQuantity))
+        ) {
+            setError(
+                requiresWholeNumber
+                    ? 'Enter a valid whole number greater than or equal to zero.'
+                    : 'Enter a valid quantity greater than or equal to zero.'
+            )
             return
         }
 
@@ -132,7 +143,7 @@ function InventoryAdjustmentModal({
                                 id="inventory-new-quantity"
                                 type="number"
                                 min="0"
-                                step="1"
+                                step={requiresWholeNumber ? '1' : 'any'}
                                 value={newQuantity}
                                 onChange={(event) => {
                                     setNewQuantity(event.target.value)

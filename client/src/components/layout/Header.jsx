@@ -7,7 +7,6 @@ import {
     Bell,
     ChevronDown,
     UserRound,
-    Settings,
     LogOut,
 } from 'lucide-react'
 
@@ -22,6 +21,7 @@ function Header({ onMenuClick }) {
 
     const pageTitles = {
         '/dashboard': 'Dashboard',
+        '/profile': 'My Profile',
         '/products': 'Products',
         '/categories': 'Categories',
         '/inventory': 'Inventory',
@@ -142,22 +142,14 @@ function Header({ onMenuClick }) {
 
                             <button
                                 type="button"
-                                disabled
-                                title="Profile page will be added later"
-                                className="flex w-full cursor-not-allowed items-center gap-3 px-4 py-3 text-sm text-[var(--color-text-muted)] opacity-60"
+                                onClick={() => {
+                                    navigate('/profile')
+                                    setProfileOpen(false)
+                                }}
+                                className="flex w-full items-center gap-3 px-4 py-3 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-hover)] hover:text-white"
                             >
                                 <UserRound size={17} />
                                 Profile
-                            </button>
-
-                            <button
-                                type="button"
-                                disabled
-                                title="Settings page will be added later"
-                                className="flex w-full cursor-not-allowed items-center gap-3 px-4 py-3 text-sm text-[var(--color-text-muted)] opacity-60"
-                            >
-                                <Settings size={17} />
-                                Settings
                             </button>
 
                             <div className="my-1 border-t border-[var(--color-border)]" />

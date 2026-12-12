@@ -173,11 +173,13 @@ function Procurement() {
         setSearch(searchInput.trim())
     }
 
+
     // View purchase order details
     const handleViewDetails = async (order) => {
         try {
             setDetailsLoading(true)
             setError('')
+            setSelectedOrder(null)
 
             const response = await procurementService.getPurchaseOrderById(
                 order._id
@@ -185,15 +187,20 @@ function Procurement() {
 
             setSelectedOrder(response.data)
             setDetailsOpen(true)
+
+            return true
         } catch (err) {
             setError(
                 err.response?.data?.message ||
                 'Failed to load purchase order details.'
             )
+
+            return false
         } finally {
             setDetailsLoading(false)
         }
     }
+
 
     // Create purchase order
     const handleCreateOrder = async (orderData) => {
@@ -698,7 +705,13 @@ function Procurement() {
                                                         <>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => handleViewDetails(order).then(() => setReceiveOpen(true))}
+                                                                onClick={async () => {
+                                                                    const loaded = await handleViewDetails(order)
+
+                                                                    if (loaded) {
+                                                                        setReceiveOpen(true)
+                                                                    }
+                                                                }}
                                                                 disabled={detailsLoading}
                                                                 title="Receive stock"
                                                                 className="rounded-lg border border-emerald-500/30 p-2 text-emerald-400 transition hover:bg-emerald-500/10 disabled:opacity-50"
@@ -721,7 +734,13 @@ function Procurement() {
                                                     {canManage && order.status === 'partially_received' && (
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleViewDetails(order).then(() => setReceiveOpen(true))}
+                                                            onClick={async () => {
+                                                                const loaded = await handleViewDetails(order)
+
+                                                                if (loaded) {
+                                                                    setReceiveOpen(true)
+                                                                }
+                                                            }}
                                                             disabled={detailsLoading}
                                                             title="Receive remaining stock"
                                                             className="rounded-lg border border-emerald-500/30 p-2 text-emerald-400 transition hover:bg-emerald-500/10 disabled:opacity-50"

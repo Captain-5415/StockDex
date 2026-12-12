@@ -10,6 +10,8 @@ import Users from './pages/users/Users'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
 
+import Profile from './pages/profile/Profile'
+
 import Products from './pages/products/Products'
 import Categories from './pages/categories/Categories'
 import StockMovements from './pages/stockMovements/StockMovements'
@@ -30,6 +32,9 @@ function App() {
         {/* Protected application routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
+
+            <Route path="/profile" element={<Profile />} />
+
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/products" element={<Products />} />
             <Route path="/categories" element={<Categories />} />
